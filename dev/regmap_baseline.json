@@ -1,0 +1,2377 @@
+{
+ "bcr": {
+  "115200": 1933,
+  "19200": 161,
+  "38400": 322,
+  "57600": 483,
+  "9600": 80
+ },
+ "cfg_doc": {
+  "0": {
+   "a": "0x0000",
+   "b": [
+    [
+     31,
+     8,
+     "未用"
+    ],
+    [
+     7,
+     0,
+     "逐通道使能：bit i = 1 时第 i 路 DUT 的 trigger 与 reset 输出有效、其 busy 参与全局 veto；bit i = 0 屏蔽这三条路径（shutter 与时钟输出不受本掩码控制）。bit0 = HDMI1 … bit7 = HDMI8"
+    ]
+   ],
+   "d": "DUT 触发采集使能掩码（AIDA / EUDET 两种模式都生效）",
+   "m": "DUTInterfaces",
+   "n": "DUTMaskW"
+  },
+  "1": {
+   "a": "0x0004",
+   "b": [
+    [
+     31,
+     8,
+     "未用"
+    ],
+    [
+     7,
+     0,
+     "bit i = 1 时第 i 路 DUT 的 busy/veto 不参与全局 veto 汇总（该 DUT 仍照常收触发与复位）；仅当 DUTMaskW 的对应使能位为 1 时本寄存器才起作用"
+    ]
+   ],
+   "d": "忽略指定 DUT 的忙信号",
+   "m": "DUTInterfaces",
+   "n": "IgnoreDUTBusyW"
+  },
+  "10": {
+   "a": "0x0028",
+   "b": [
+    [
+     31,
+     0,
+     "输入触发到快门解除断言、否决信号重新断言之间的时间，单位 = 选通脉冲数"
+    ]
+   ],
+   "d": "T3 快门关闭时间",
+   "m": "Shutter",
+   "n": "ShutterOffTimeW"
+  },
+  "11": {
+   "a": "0x002C",
+   "b": [
+    [
+     31,
+     1,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     0,
+     0,
+     "1 = shutter 序列生效。上升沿经 stretchPulse4x 生成 T0：① 复位 TriggerLogic，所以 Pre/PostVetoTriggersR 是「自上次 T0 以来」的计数；② 作为 reset_or_clk_to_dut 送往各 DUT。注意 T0 不再复位时间戳（该支路在顶层悬空，见 cfg(13)）"
+    ]
+   ],
+   "d": "运行使能，上升沿产生 T0",
+   "m": "Shutter",
+   "n": "RunActiveW"
+  },
+  "12": {
+   "a": "0x0030",
+   "b": [
+    [
+     31,
+     1,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     0,
+     0,
+     "写任意与当前值不同的值 → 产生 16 个 160 MHz 周期的复位脉冲，同时复位 FIFO 与 AXI-Stream 侧。写相同值不会触发 —— 要「再清一次」必须先写回另一个值"
+    ]
+   ],
+   "d": "FIFO + AXIS 复位命令（值变化触发）",
+   "m": "Event_Buffer",
+   "n": "EventFifoCSRW"
+  },
+  "13": {
+   "a": "0x0034",
+   "b": [
+    [
+     31,
+     1,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     0,
+     0,
+     "历史上用于复位 48 bit 粗时间戳。现固件里 fw_cfg_regs(13)(0) 只与 T0 相或后送到 reset_timestamp_o，而该输出在顶层悬空（reset_timestamp_o => OPEN）。48 bit 粗时间戳现由每个 PPS 脉冲（或逻辑复位）清零。保留此地址仅为兼容旧驱动"
+    ]
+   ],
+   "d": "已废弃：写任何值都不影响粗时间戳",
+   "m": "Event_Formatter",
+   "n": "ResetTimestampW"
+  },
+  "14": {
+   "a": "0x0038",
+   "b": [
+    [
+     31,
+     3,
+     "未用"
+    ],
+    [
+     2,
+     2,
+     "s_calibrate_idelay 未连接到任何校准逻辑，仅回显到 sts(19) bit2"
+    ],
+    [
+     1,
+     1,
+     "复位输入触发计数器"
+    ],
+    [
+     0,
+     0,
+     "复位 ISERDES"
+    ]
+   ],
+   "d": "ISERDES 与输入计数器复位（脉冲式：写 1 再写 0）",
+   "m": "TriggerInput",
+   "n": "SerdesRstW"
+  },
+  "15": {
+   "a": "0x003C",
+   "b": [
+    [
+     31,
+     8,
+     "未用"
+    ],
+    [
+     7,
+     0,
+     "bit i = 0 → 第 i 路取上升沿触发；bit i = 1 → 取下降沿触发"
+    ]
+   ],
+   "d": "8 路触发输入的边沿选择",
+   "m": "TriggerInput",
+   "n": "InvertEdgeW"
+  },
+  "16": {
+   "a": "0x0040",
+   "b": [
+    [
+     31,
+     0,
+     "写入值 < 5 → 内部触发关闭（发生器停振）；否则实际间隔 = 写入值 − 2，单位 = 160 MHz 周期 = 6.25 ns（界面按 µs 填，寄存器 = µs × 160 + 2）"
+    ]
+   ],
+   "d": "内部触发间隔",
+   "m": "TriggerLogic",
+   "n": "InternalTriggerIntervalW"
+  },
+  "17": {
+   "a": "0x0044",
+   "b": [
+    [
+     31,
+     2,
+     "未用：无下游逻辑，但会随 sts(31) 原样回读"
+    ],
+    [
+     1,
+     1,
+     "buffer 满忽略：1 = 忽略满（FIFO 满时照常触发）；0 = 满时否决触发（复位默认，fail-safe）。注意 1 才是「忽略」，与 IgnoreShutterVetoW 的约定一致"
+    ],
+    [
+     0,
+     0,
+     "内部 veto：1 = 强制否决 → PostVetoTriggersR 停止计数、event_number_o 不再递增；0 = 放行"
+    ]
+   ],
+   "d": "触发否决控制字（低两位有效，sts(31) 可整字回读）",
+   "m": "TriggerLogic",
+   "n": "TriggerVetoW"
+  },
+  "18": {
+   "a": "0x0048",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表：表内地址 = ch4..ch0 的 5 位组合（0~31），bit 值 1 = 该组合满足时产生触发。所以 bit0 对应 0b00000（五路全低）、bit31 对应 0b11111（五路全高）。写入后必须写一次 cfg(26) TriggerMatch_W（写不同值）才会串行装载进 LUT"
+    ]
+   ],
+   "d": "第 0 个 LUT 真值表（ch5~ch7 选中本 LUT 时才起作用）",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_0_W"
+  },
+  "19": {
+   "a": "0x004C",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表：表内地址 = ch4..ch0 的 5 位组合（0~31），bit 值 1 = 该组合满足时产生触发。所以 bit0 对应 0b00000（五路全低）、bit31 对应 0b11111（五路全高）。写入后必须写一次 cfg(26) TriggerMatch_W（写不同值）才会串行装载进 LUT"
+    ]
+   ],
+   "d": "第 1 个 LUT 真值表（ch5~ch7 选中本 LUT 时才起作用）",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_1_W"
+  },
+  "2": {
+   "a": "0x0008",
+   "b": [
+    [
+     31,
+     1,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     0,
+     0,
+     "1 = 计算全局否决时忽略 shutter veto，TLU 只由各 DUT busy 与 FIFO 满状态决定是否否决；0 = 快门否决生效（序列未启动时快门为低、veto 为高；快门打开后于 T2 解除）"
+    ]
+   ],
+   "d": "旁路快门产生的否决",
+   "m": "DUTInterfaces",
+   "n": "IgnoreShutterVetoW"
+  },
+  "20": {
+   "a": "0x0050",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表：表内地址 = ch4..ch0 的 5 位组合（0~31），bit 值 1 = 该组合满足时产生触发。所以 bit0 对应 0b00000（五路全低）、bit31 对应 0b11111（五路全高）。写入后必须写一次 cfg(26) TriggerMatch_W（写不同值）才会串行装载进 LUT"
+    ]
+   ],
+   "d": "第 2 个 LUT 真值表（ch5~ch7 选中本 LUT 时才起作用）",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_2_W"
+  },
+  "21": {
+   "a": "0x0054",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表：表内地址 = ch4..ch0 的 5 位组合（0~31），bit 值 1 = 该组合满足时产生触发。所以 bit0 对应 0b00000（五路全低）、bit31 对应 0b11111（五路全高）。写入后必须写一次 cfg(26) TriggerMatch_W（写不同值）才会串行装载进 LUT"
+    ]
+   ],
+   "d": "第 3 个 LUT 真值表（ch5~ch7 选中本 LUT 时才起作用）",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_3_W"
+  },
+  "22": {
+   "a": "0x0058",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表：表内地址 = ch4..ch0 的 5 位组合（0~31），bit 值 1 = 该组合满足时产生触发。所以 bit0 对应 0b00000（五路全低）、bit31 对应 0b11111（五路全高）。写入后必须写一次 cfg(26) TriggerMatch_W（写不同值）才会串行装载进 LUT"
+    ]
+   ],
+   "d": "第 4 个 LUT 真值表（ch5~ch7 选中本 LUT 时才起作用）",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_4_W"
+  },
+  "23": {
+   "a": "0x005C",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表：表内地址 = ch4..ch0 的 5 位组合（0~31），bit 值 1 = 该组合满足时产生触发。所以 bit0 对应 0b00000（五路全低）、bit31 对应 0b11111（五路全高）。写入后必须写一次 cfg(26) TriggerMatch_W（写不同值）才会串行装载进 LUT"
+    ]
+   ],
+   "d": "第 5 个 LUT 真值表（ch5~ch7 选中本 LUT 时才起作用）",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_5_W"
+  },
+  "24": {
+   "a": "0x0060",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表：表内地址 = ch4..ch0 的 5 位组合（0~31），bit 值 1 = 该组合满足时产生触发。所以 bit0 对应 0b00000（五路全低）、bit31 对应 0b11111（五路全高）。写入后必须写一次 cfg(26) TriggerMatch_W（写不同值）才会串行装载进 LUT"
+    ]
+   ],
+   "d": "第 6 个 LUT 真值表（ch5~ch7 选中本 LUT 时才起作用）",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_6_W"
+  },
+  "25": {
+   "a": "0x0064",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表：表内地址 = ch4..ch0 的 5 位组合（0~31），bit 值 1 = 该组合满足时产生触发。所以 bit0 对应 0b00000（五路全低）、bit31 对应 0b11111（五路全高）。写入后必须写一次 cfg(26) TriggerMatch_W（写不同值）才会串行装载进 LUT"
+    ]
+   ],
+   "d": "第 7 个 LUT 真值表（ch5~ch7 选中本 LUT 时才起作用）",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_7_W"
+  },
+  "26": {
+   "a": "0x0068",
+   "b": [
+    [
+     31,
+     0,
+     "写入与当前值不同的任意值，即触发 8 个 LUT 同时把 cfg(18~25) 的 INIT 串行装载进去；写相同的值不触发"
+    ]
+   ],
+   "d": "触发模式装载（值变化触发）",
+   "m": "TriggerLogic",
+   "n": "TriggerMatch_W"
+  },
+  "27": {
+   "a": "0x006C",
+   "b": [
+    [
+     31,
+     0,
+     "8 路各取 5 bit：路 i 取 bit[5i+4 : 5i]，单位 160 MHz 周期，实际延迟 = 值 + 1（即 (值+1) × 6.25 ns）。通道 6 跨界到 cfg(28) 的低位"
+    ]
+   ],
+   "d": "脉冲延迟低 32 位（与 cfg(28) 拼成 64 位 s_PulseDelayWord）",
+   "m": "TriggerLogic",
+   "n": "PulseDelay0_W"
+  },
+  "28": {
+   "a": "0x0070",
+   "b": [
+    [
+     31,
+     0,
+     "同上，与 cfg(27) 拼接使用"
+    ]
+   ],
+   "d": "脉冲延迟高 32 位",
+   "m": "TriggerLogic",
+   "n": "PulseDelay1_W"
+  },
+  "29": {
+   "a": "0x0074",
+   "b": [
+    [
+     31,
+     0,
+     "8 路各 5 bit：路 i 取 bit[5i+4 : 5i]，单位 160 MHz 周期，最小脉宽 = (值 + 1) × 6.25 ns"
+    ]
+   ],
+   "d": "脉冲展宽（宽度）低 32 位（与 cfg(30) 拼成 s_PulseWidthWord）",
+   "m": "TriggerLogic",
+   "n": "PulseStretch0_W"
+  },
+  "3": {
+   "a": "0x000C",
+   "b": [
+    [
+     31,
+     16,
+     "未用。通则：bit(2i) = 模式（0 EUDET / 1 AIDA），bit(2i+1) 仅 AIDA 模式有意义：0 = 输出触发号，1 = 输出 T0"
+    ],
+    [
+     15,
+     14,
+     "hdmi8 的模式"
+    ],
+    [
+     13,
+     12,
+     "hdmi7 的模式"
+    ],
+    [
+     11,
+     10,
+     "hdmi6 的模式"
+    ],
+    [
+     9,
+     8,
+     "hdmi5 的模式"
+    ],
+    [
+     7,
+     6,
+     "hdmi4 的模式"
+    ],
+    [
+     5,
+     4,
+     "hdmi3 的模式"
+    ],
+    [
+     3,
+     2,
+     "hdmi2 的模式"
+    ],
+    [
+     1,
+     0,
+     "hdmi1 的模式：bit(2i) 选 EUDET(0) / AIDA(1)"
+    ]
+   ],
+   "d": "每个 DUT 的接口模式，每台占 2 位",
+   "m": "DUTInterfaces",
+   "n": "DUTInterfaceModeW"
+  },
+  "30": {
+   "a": "0x0078",
+   "b": [
+    [
+     31,
+     0,
+     "同上，与 cfg(29) 拼接使用。通道 6 同样跨界（cfg29 bit[31:30] + cfg30 bit[2:0]）"
+    ]
+   ],
+   "d": "脉冲展宽高 32 位",
+   "m": "TriggerLogic",
+   "n": "PulseStretch1_W"
+  },
+  "31": {
+   "a": "0x007C",
+   "b": [
+    [
+     31,
+     3,
+     "未用。注意「白兔链路稳定」不在本寄存器：它是 sts(47) bit3 = wr_locked_sync2，写 cfg(31) bit3 没有任何效果"
+    ],
+    [
+     2,
+     2,
+     "时钟源选择：0 = 板载晶振（40 MHz → PLL0 → 62.5 MHz，上电默认）；1 = 白兔 WR（外部 62.5 MHz）。写入值需与 wr_locked 相与后才生效，WR 未锁定时写 1 也切不过去；实际生效值见 sts(47) bit2。该位（生效值）变化会自动触发一次软复位（保护 BUFGMUX 切换）"
+    ],
+    [
+     1,
+     1,
+     "软复位（40 MHz 晶振域）：3 级同步 + 上升沿检测 + 63 计数展宽（约 1.575 µs），复位 PLL0 / PLL1（级联复位 MMCM2），用于 PLL 失锁后恢复。上升沿触发，一直写 1 不会重复触发"
+    ],
+    [
+     0,
+     0,
+     "FPGA 逻辑复位，上升沿检测（1 个 160 MHz 周期脉冲）。注意 PLL 失锁时也会自动置位（logic_reset_o = s_logic_reset or (not s_locked_pll)），锁定丢失期间逻辑一直被复位"
+    ]
+   ],
+   "d": "逻辑复位与时钟源选择",
+   "m": "Logic_clock",
+   "n": "LogicRstW"
+  },
+  "32": {
+   "a": "0x0080",
+   "b": [
+    [
+     31,
+     8,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     7,
+     0,
+     "bit i 控制第 i 路 HDMI（bit0 = HDMI1，依次到 bit7 = HDMI8）的 BUSY 流向"
+    ]
+   ],
+   "d": "8 路 HDMI 的 BUSY 信号方向使能",
+   "m": "HDMI使能",
+   "n": "HDMI_BusyEnW"
+  },
+  "33": {
+   "a": "0x0084",
+   "b": [
+    [
+     31,
+     8,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     7,
+     0,
+     "bit i 控制第 i 路 HDMI 的 CONT 流向"
+    ]
+   ],
+   "d": "8 路 HDMI 的 CONT 信号方向使能（CONT 引脚承载 shutter 输出）",
+   "m": "HDMI使能",
+   "n": "HDMI_ContEnW"
+  },
+  "34": {
+   "a": "0x0088",
+   "b": [
+    [
+     31,
+     8,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     7,
+     0,
+     "bit i 控制第 i 路 HDMI 的 TRIG 流向"
+    ]
+   ],
+   "d": "8 路 HDMI 的 TRIG 信号方向使能",
+   "m": "HDMI使能",
+   "n": "HDMI_TrigEnW"
+  },
+  "35": {
+   "a": "0x008C",
+   "b": [
+    [
+     31,
+     8,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     7,
+     0,
+     "bit i 控制第 i 路 HDMI 的 SPARE 流向"
+    ]
+   ],
+   "d": "8 路 HDMI 的 SPARE 信号方向使能（SPARE 引脚承载 T0 或触发号）",
+   "m": "HDMI使能",
+   "n": "HDMI_SpareEnW"
+  },
+  "36": {
+   "a": "0x0090",
+   "b": [
+    [
+     31,
+     8,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     7,
+     0,
+     "bit i 控制第 i 路 HDMI 的 CLK 流向"
+    ]
+   ],
+   "d": "8 路 HDMI 的 CLK 信号方向使能",
+   "m": "HDMI使能",
+   "n": "HDMI_ClkEnW"
+  },
+  "37": {
+   "a": "0x0094",
+   "b": [
+    [
+     31,
+     0,
+     "固件未使用，写入无作用"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "38": {
+   "a": "0x0098",
+   "b": [
+    [
+     31,
+     0,
+     "固件未使用，写入无作用"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "39": {
+   "a": "0x009C",
+   "b": [
+    [
+     31,
+     0,
+     "固件未使用，写入无作用"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "4": {
+   "a": "0x0010",
+   "b": [
+    [
+     31,
+     16,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     15,
+     0,
+     "每路 2 位。只有低位 bit(2i) 有硬件意义：1 = 允许该 DUT 用 DUT_CLK 做异步否决（主动 veto），0 = 只由 busy 参与否决。bit(2i+1) 可读可写但无下游连接。仅对 EUDET 模式生效"
+    ]
+   ],
+   "d": "EUDET 模式下的否决方式修饰",
+   "m": "DUTInterfaces",
+   "n": "DUTInterfaceModeModifierW"
+  },
+  "5": {
+   "a": "0x0014",
+   "b": [
+    [
+     31,
+     2,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     1,
+     1,
+     "使能内部循环触发：不依赖外部 Emin，计数器超过周期后自动重启序列"
+    ],
+    [
+     0,
+     0,
+     "使能 shutter 序列。实际生效还需 RunActiveW = 1（enable_sequence = s_enable_sequence and s_run_active）"
+    ]
+   ],
+   "d": "快门序列控制",
+   "m": "Shutter",
+   "n": "ControlW"
+  },
+  "6": {
+   "a": "0x0018",
+   "b": [
+    [
+     31,
+     3,
+     "未用"
+    ],
+    [
+     2,
+     0,
+     "选择 8 路 accelerator 信号之一作为序列启动源 Emin（0~7 对应 8 路触发输入）"
+    ]
+   ],
+   "d": "序列启动源 Emin 选择",
+   "m": "Shutter",
+   "n": "ShutterSelectW"
+  },
+  "7": {
+   "a": "0x001C",
+   "b": [
+    [
+     31,
+     0,
+     "enable_internal_cycle = 1 时，计数器值 > 该值即自动重启序列；单位 = 40 MHz tick = 25 ns"
+    ]
+   ],
+   "d": "内部循环周期长度（40 MHz tick 数）",
+   "m": "Shutter",
+   "n": "InternalShutterPeriodW"
+  },
+  "8": {
+   "a": "0x0020",
+   "b": [
+    [
+     31,
+     0,
+     "收到输入触发到快门被触发的时间间隔，单位 = 选通脉冲数（界面里按 µs 换算，寄存器 = µs × 40）"
+    ]
+   ],
+   "d": "T1 快门开启时间",
+   "m": "Shutter",
+   "n": "ShutterOnTimeW"
+  },
+  "9": {
+   "a": "0x0024",
+   "b": [
+    [
+     31,
+     0,
+     "输入触发到快门否决解除之间的时间，单位 = 选通脉冲数"
+    ]
+   ],
+   "d": "T2 快门禁止关闭时间",
+   "m": "Shutter",
+   "n": "ShutterVetoOffTimeW"
+  }
+ },
+ "cfg_names": {
+  "0": "DUTMaskW",
+  "1": "IgnoreDUTBusyW",
+  "10": "ShutterOffTimeW",
+  "11": "RunActiveW",
+  "12": "EventFifoCSRW",
+  "13": "ResetTimestampW",
+  "14": "SerdesRstW",
+  "15": "InvertEdgeW",
+  "16": "InternalTriggerIntervalW",
+  "17": "TriggerVetoW",
+  "18": "TriggerPattern_0_W",
+  "19": "TriggerPattern_1_W",
+  "2": "IgnoreShutterVetoW",
+  "20": "TriggerPattern_2_W",
+  "21": "TriggerPattern_3_W",
+  "22": "TriggerPattern_4_W",
+  "23": "TriggerPattern_5_W",
+  "24": "TriggerPattern_6_W",
+  "25": "TriggerPattern_7_W",
+  "26": "TriggerMatch_W",
+  "27": "PulseDelay0_W",
+  "28": "PulseDelay1_W",
+  "29": "PulseStretch0_W",
+  "3": "DUTInterfaceModeW",
+  "30": "PulseStretch1_W",
+  "31": "LogicRstW",
+  "32": "HDMI_BusyEnW",
+  "33": "HDMI_ContEnW",
+  "34": "HDMI_TrigEnW",
+  "35": "HDMI_SpareEnW",
+  "36": "HDMI_ClkEnW",
+  "37": "(reserved)",
+  "38": "(reserved)",
+  "39": "(reserved)",
+  "4": "DUTInterfaceModeModifierW",
+  "5": "ControlW",
+  "6": "ShutterSelectW",
+  "7": "InternalShutterPeriodW",
+  "8": "ShutterOnTimeW",
+  "9": "ShutterVetoOffTimeW"
+ },
+ "ptpstate": {
+  "0": [
+   "NONE",
+   "无"
+  ],
+  "1": [
+   "PPS_INITIALIZING",
+   "正在初始化"
+  ],
+  "2": [
+   "PPS_FAULTY",
+   "故障"
+  ],
+  "3": [
+   "PPS_DISABLED",
+   "已禁用"
+  ],
+  "4": [
+   "PPS_LISTENING",
+   "侦听"
+  ],
+  "5": [
+   "PPS_PRE_MASTER",
+   "预备 master"
+  ],
+  "6": [
+   "PPS_MASTER",
+   "master"
+  ],
+  "7": [
+   "PPS_PASSIVE",
+   "passive"
+  ],
+  "8": [
+   "PPS_UNCALIBRATED",
+   "未校准"
+  ],
+  "9": [
+   "PPS_SLAVE",
+   "slave（目标态）"
+  ]
+ },
+ "servostate": {
+  "0": [
+   "Uninitialized",
+   "未初始化"
+  ],
+  "1": [
+   "SYNC_NSEC",
+   "纳秒级同步中"
+  ],
+  "2": [
+   "SYNC_TAI",
+   "TAI 秒同步中"
+  ],
+  "3": [
+   "SYNC_PHASE",
+   "相位同步中"
+  ],
+  "4": [
+   "TRACK_PHASE",
+   "相位跟踪（正常锁定）"
+  ],
+  "5": [
+   "WAIT_OFFSET_STABLE",
+   "等待 offset 稳定"
+  ]
+ },
+ "sts_doc": {
+  "0": {
+   "a": "0x00A0",
+   "b": [
+    [
+     31,
+     8,
+     "恒 0"
+    ],
+    [
+     7,
+     0,
+     "bit i = 第 i 路 DUT 的使能有效值（HDMI1 起）"
+    ]
+   ],
+   "d": "DUTMaskW 回读",
+   "m": "DUTInterfaces",
+   "n": "DUTMasterR"
+  },
+  "1": {
+   "a": "0x00A4",
+   "b": [
+    [
+     31,
+     8,
+     "恒 0"
+    ],
+    [
+     7,
+     0,
+     "bit i = 第 i 路 DUT 的 busy 被旁路"
+    ]
+   ],
+   "d": "IgnoreDUTBusyW 回读",
+   "m": "DUTInterfaces",
+   "n": "IgnoreDUTBusyR"
+  },
+  "10": {
+   "a": "0x00C8",
+   "b": [
+    [
+     31,
+     0,
+     "T3 阈值（选通脉冲数）"
+    ]
+   ],
+   "d": "ShutterOffTimeW 回读",
+   "m": "Shutter",
+   "n": "ShutterOffTimeR"
+  },
+  "11": {
+   "a": "0x00CC",
+   "b": [
+    [
+     31,
+     1,
+     "整字回显 cfg(11)"
+    ],
+    [
+     0,
+     0,
+     "run 使能状态；该位同时是 T0 脉冲的来源"
+    ]
+   ],
+   "d": "RunActiveW 回读",
+   "m": "Shutter",
+   "n": "RunActiveR"
+  },
+  "12": {
+   "a": "0x00D0",
+   "b": [
+    [
+     31,
+     0,
+     "读本寄存器不会弹出数据，真正取数走 AXI-Stream（DMA）协议"
+    ]
+   ],
+   "d": "FIFO 的 dout 镜像（调试用）",
+   "m": "Event_Buffer",
+   "n": "EventFifoDataR"
+  },
+  "13": {
+   "a": "0x00D4",
+   "b": [
+    [
+     31,
+     13,
+     "恒 0"
+    ],
+    [
+     12,
+     0,
+     "当前水位。FIFO 深度 8192 字，但 C_DATA_COUNT_WIDTH = 13，写满时计数回绕为 0，所以可读最大值是 8191（看到 8191 就是满）"
+    ]
+   ],
+   "d": "FIFO 内可读数据字数（单位 64 bit 字）",
+   "m": "Event_Buffer",
+   "n": "EventFifoFillLevelR"
+  },
+  "14": {
+   "a": "0x00D8",
+   "b": [
+    [
+     31,
+     5,
+     "未用"
+    ],
+    [
+     4,
+     4,
+     "prog_full：可编程满阈值到达（注意 veto 用的不是本位，是 bit3）"
+    ],
+    [
+     3,
+     3,
+     "full：FIFO 满。顶层 buffer_full_o 取自本位（eventBuffer_rtl.vhd:295）"
+    ],
+    [
+     2,
+     2,
+     "almost_full：将满"
+    ],
+    [
+     1,
+     1,
+     "almost_empty：将空"
+    ],
+    [
+     0,
+     0,
+     "empty：FIFO 空"
+    ]
+   ],
+   "d": "FIFO 状态位汇总",
+   "m": "Event_Buffer",
+   "n": "EventFifoCSRR"
+  },
+  "15": {
+   "a": "0x00DC",
+   "b": [
+    [
+     31,
+     1,
+     "恒 0"
+    ],
+    [
+     0,
+     0,
+     "prog_full 有效位"
+    ]
+   ],
+   "d": "prog_full 单独回读",
+   "m": "Event_Buffer",
+   "n": "EventFifoFillLevelFlagsR"
+  },
+  "16": {
+   "a": "0x00E0",
+   "b": [
+    [
+     31,
+     11,
+     "未用。复位默认值 0x0000_0007（bit2..bit0 为 1，边沿位为 0）"
+    ],
+    [
+     10,
+     3,
+     "8 路边沿（edge）事件记录使能，bit3 = ch0 … bit10 = ch7"
+    ],
+    [
+     2,
+     2,
+     "spill 记录使能"
+    ],
+    [
+     1,
+     1,
+     "shutter 记录使能"
+    ],
+    [
+     0,
+     0,
+     "trigger 记录使能"
+    ]
+   ],
+   "d": "记录使能字（无对应 cfg，只能读）",
+   "m": "Event_Formatter",
+   "n": "Enable_Record_DataR"
+  },
+  "17": {
+   "a": "0x00E4",
+   "b": [
+    [
+     31,
+     0,
+     "范围 0 ~ 39 999 999，分辨率 25 ns。事件记录 w0[25:0] 的亚秒字段即取自本计数器低 26 位。注意 sts 是分块刷新的（每 20 个 fw_clk 刷新一次、再跨两拍同步），读数有延迟，不要用它拼绝对时间 —— 记录里自带 25 ns 精度的时间戳"
+    ]
+   ],
+   "d": "40 MHz 域的本秒计时值（每个 PPS 或每秒回卷时清零）",
+   "m": "Event_Formatter",
+   "n": "CurrentTimestampLR"
+  },
+  "18": {
+   "a": "0x00E8",
+   "b": [
+    [
+     31,
+     16,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     15,
+     0,
+     "两种时钟源下都会在每秒回卷时随 PPS/回卷脉冲清零，所以正常运行恒为 0。它不是「与 sts(17) 拼成 48 位绝对时间戳」的高位 —— 绝对秒数在 sts(53)"
+    ]
+   ],
+   "d": "粗时间戳高 16 位（诊断用）",
+   "m": "Event_Formatter",
+   "n": "CurrentTimestampHR"
+  },
+  "19": {
+   "a": "0x00EC",
+   "b": [
+    [
+     31,
+     28,
+     "恒 0。busy = 期望 tap 值 XOR 实际 CNTVALUEOUT 逐位或：busy = 0 表示 tap 已加载到期望值（正常），= 1 表示该路 IDELAY 未就绪；上电或复位后 bit[19:4] 应全为 0"
+    ],
+    [
+     27,
+     20,
+     "8 路 previous_late_bit 回显"
+    ],
+    [
+     19,
+     18,
+     "通道 7 的 IDELAY busy"
+    ],
+    [
+     17,
+     16,
+     "通道 6 的 IDELAY busy"
+    ],
+    [
+     15,
+     14,
+     "通道 5 的 IDELAY busy"
+    ],
+    [
+     13,
+     12,
+     "通道 4 的 IDELAY busy"
+    ],
+    [
+     11,
+     10,
+     "通道 3 的 IDELAY busy"
+    ],
+    [
+     9,
+     8,
+     "通道 2 的 IDELAY busy"
+    ],
+    [
+     7,
+     6,
+     "通道 1 的 IDELAY busy"
+    ],
+    [
+     5,
+     4,
+     "通道 0 的 IDELAY busy：bit4 = delayed，bit5 = prompt"
+    ],
+    [
+     3,
+     3,
+     "恒 0"
+    ],
+    [
+     2,
+     2,
+     "cfg(14) bit2 的回显，无实际作用"
+    ],
+    [
+     1,
+     1,
+     "输入计数器复位状态（s_counter_reset）"
+    ],
+    [
+     0,
+     0,
+     "ISERDES 复位状态（s_rst_iserdes），正常应为 0"
+    ]
+   ],
+   "d": "ISERDES / IDELAY 状态",
+   "m": "TriggerInput",
+   "n": "SerdesRstR"
+  },
+  "2": {
+   "a": "0x00A8",
+   "b": [
+    [
+     31,
+     1,
+     "恒 0"
+    ],
+    [
+     0,
+     0,
+     "1 = 快门否决被旁路"
+    ]
+   ],
+   "d": "IgnoreShutterVetoW 回读",
+   "m": "DUTInterfaces",
+   "n": "IgnoreShutterVetoR"
+  },
+  "20": {
+   "a": "0x00F0",
+   "b": [
+    [
+     31,
+     0,
+     "累计上升沿个数。注意本计数器「总是数上升沿」，不受 InvertEdgeW(cfg15) 影响 —— 它统计的是进入比较器之后的原始边沿；32 位满后回绕"
+    ]
+   ],
+   "d": "第 0 路输入的上升沿计数",
+   "m": "TriggerInput",
+   "n": "ThrCount0R"
+  },
+  "21": {
+   "a": "0x00F4",
+   "b": [
+    [
+     31,
+     0,
+     "累计上升沿个数。注意本计数器「总是数上升沿」，不受 InvertEdgeW(cfg15) 影响 —— 它统计的是进入比较器之后的原始边沿；32 位满后回绕"
+    ]
+   ],
+   "d": "第 1 路输入的上升沿计数",
+   "m": "TriggerInput",
+   "n": "ThrCount1R"
+  },
+  "22": {
+   "a": "0x00F8",
+   "b": [
+    [
+     31,
+     0,
+     "累计上升沿个数。注意本计数器「总是数上升沿」，不受 InvertEdgeW(cfg15) 影响 —— 它统计的是进入比较器之后的原始边沿；32 位满后回绕"
+    ]
+   ],
+   "d": "第 2 路输入的上升沿计数",
+   "m": "TriggerInput",
+   "n": "ThrCount2R"
+  },
+  "23": {
+   "a": "0x00FC",
+   "b": [
+    [
+     31,
+     0,
+     "累计上升沿个数。注意本计数器「总是数上升沿」，不受 InvertEdgeW(cfg15) 影响 —— 它统计的是进入比较器之后的原始边沿；32 位满后回绕"
+    ]
+   ],
+   "d": "第 3 路输入的上升沿计数",
+   "m": "TriggerInput",
+   "n": "ThrCount3R"
+  },
+  "24": {
+   "a": "0x0100",
+   "b": [
+    [
+     31,
+     0,
+     "累计上升沿个数。注意本计数器「总是数上升沿」，不受 InvertEdgeW(cfg15) 影响 —— 它统计的是进入比较器之后的原始边沿；32 位满后回绕"
+    ]
+   ],
+   "d": "第 4 路输入的上升沿计数",
+   "m": "TriggerInput",
+   "n": "ThrCount4R"
+  },
+  "25": {
+   "a": "0x0104",
+   "b": [
+    [
+     31,
+     0,
+     "累计上升沿个数。注意本计数器「总是数上升沿」，不受 InvertEdgeW(cfg15) 影响 —— 它统计的是进入比较器之后的原始边沿；32 位满后回绕"
+    ]
+   ],
+   "d": "第 5 路输入的上升沿计数",
+   "m": "TriggerInput",
+   "n": "ThrCount5R"
+  },
+  "26": {
+   "a": "0x0108",
+   "b": [
+    [
+     31,
+     0,
+     "累计上升沿个数。注意本计数器「总是数上升沿」，不受 InvertEdgeW(cfg15) 影响 —— 它统计的是进入比较器之后的原始边沿；32 位满后回绕"
+    ]
+   ],
+   "d": "第 6 路输入的上升沿计数",
+   "m": "TriggerInput",
+   "n": "ThrCount6R"
+  },
+  "27": {
+   "a": "0x010C",
+   "b": [
+    [
+     31,
+     0,
+     "累计上升沿个数。注意本计数器「总是数上升沿」，不受 InvertEdgeW(cfg15) 影响 —— 它统计的是进入比较器之后的原始边沿；32 位满后回绕"
+    ]
+   ],
+   "d": "第 7 路输入的上升沿计数",
+   "m": "TriggerInput",
+   "n": "ThrCount7R"
+  },
+  "28": {
+   "a": "0x0110",
+   "b": [
+    [
+     31,
+     0,
+     "该计数器由 T0 清零（s_triggerLogic_reset = logic_reset_o OR s_T0），所以是「自上次 T0 以来」的计数，不是上电以来的累计值"
+    ]
+   ],
+   "d": "否决之后的触发计数（真正记录进事件流的触发数）",
+   "m": "TriggerLogic",
+   "n": "PostVetoTriggersR"
+  },
+  "29": {
+   "a": "0x0114",
+   "b": [
+    [
+     31,
+     0,
+     "与 sts(28) 配套：PreVeto − PostVeto = 被否决掉的触发数"
+    ]
+   ],
+   "d": "否决之前的触发计数（同样由 T0 清零）",
+   "m": "TriggerLogic",
+   "n": "PreVetoTriggersR"
+  },
+  "3": {
+   "a": "0x00AC",
+   "b": [
+    [
+     31,
+     16,
+     "恒 0"
+    ],
+    [
+     15,
+     0,
+     "bit(2i) = 第 i 路模式（0 EUDET / 1 AIDA），bit(2i+1) = AIDA 下的输出选择（0 触发号 / 1 T0）"
+    ]
+   ],
+   "d": "DUTInterfaceModeW 回读",
+   "m": "DUTInterfaces",
+   "n": "DUTInterfaceModeR"
+  },
+  "30": {
+   "a": "0x0118",
+   "b": [
+    [
+     31,
+     0,
+     "换算后的值：cfg(16) 写入 < 5 时本寄存器为 0（关闭），否则 = 写入值 − 2，单位 6.25 ns"
+    ]
+   ],
+   "d": "内部触发发生器实际生效的间隔值",
+   "m": "TriggerLogic",
+   "n": "InternalTriggerIntervalR"
+  },
+  "31": {
+   "a": "0x011C",
+   "b": [
+    [
+     31,
+     2,
+     "写入值的原样回显，无硬件功能"
+    ],
+    [
+     1,
+     1,
+     "buffer 满忽略位（1 = 忽略满、满时照旧触发；0 = 满时否决）"
+    ],
+    [
+     0,
+     0,
+     "内部 veto 使能（1 = 强制否决）"
+    ]
+   ],
+   "d": "TriggerVetoW 的整字回读，可用来自检 cfg(17) 写入结果",
+   "m": "TriggerLogic",
+   "n": "TriggerVetoR"
+  },
+  "32": {
+   "a": "0x0120",
+   "b": [
+    [
+     31,
+     1,
+     "恒 0"
+    ],
+    [
+     0,
+     0,
+     "反映「当前是否正在否决触发」，不是寄存器配置值。overall_veto = (buffer 满项) OR s_veto，不含 shutter veto（shutter 已在 DUTInterfaces 内并入 s_veto）"
+    ]
+   ],
+   "d": "外部 veto（顶层 overall_veto）的实时电平",
+   "m": "TriggerLogic",
+   "n": "ExternalTriggerVetoR"
+  },
+  "33": {
+   "a": "0x0124",
+   "b": [
+    [
+     31,
+     0,
+     "源码中未驱动，读数无意义"
+    ]
+   ],
+   "d": "未使用",
+   "m": "TriggerLogic",
+   "n": "AuxTriggerCountR"
+  },
+  "34": {
+   "a": "0x0128",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表回读：表内地址 = ch4..ch0，bit = 该组合是否触发（与 cfg(18) 对应）"
+    ]
+   ],
+   "d": "TriggerPattern_0_W 的真值表回读",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_0_R"
+  },
+  "35": {
+   "a": "0x012C",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表回读：表内地址 = ch4..ch0，bit = 该组合是否触发（与 cfg(19) 对应）"
+    ]
+   ],
+   "d": "TriggerPattern_1_W 的真值表回读",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_1_R"
+  },
+  "36": {
+   "a": "0x0130",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表回读：表内地址 = ch4..ch0，bit = 该组合是否触发（与 cfg(20) 对应）"
+    ]
+   ],
+   "d": "TriggerPattern_2_W 的真值表回读",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_2_R"
+  },
+  "37": {
+   "a": "0x0134",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表回读：表内地址 = ch4..ch0，bit = 该组合是否触发（与 cfg(21) 对应）"
+    ]
+   ],
+   "d": "TriggerPattern_3_W 的真值表回读",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_3_R"
+  },
+  "38": {
+   "a": "0x0138",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表回读：表内地址 = ch4..ch0，bit = 该组合是否触发（与 cfg(22) 对应）"
+    ]
+   ],
+   "d": "TriggerPattern_4_W 的真值表回读",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_4_R"
+  },
+  "39": {
+   "a": "0x013C",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表回读：表内地址 = ch4..ch0，bit = 该组合是否触发（与 cfg(23) 对应）"
+    ]
+   ],
+   "d": "TriggerPattern_5_W 的真值表回读",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_5_R"
+  },
+  "4": {
+   "a": "0x00B0",
+   "b": [
+    [
+     31,
+     16,
+     "未用：文档未定义功能，写入无作用（恒 0）"
+    ],
+    [
+     15,
+     0,
+     "仅 bit(2i) 有硬件意义（EUDET 下允许 DUT_CLK 主动否决），bit(2i+1) 回读但无下游连接"
+    ]
+   ],
+   "d": "DUTInterfaceModeModifierW 回读",
+   "m": "DUTInterfaces",
+   "n": "DUTInterfaceModeModifierR"
+  },
+  "40": {
+   "a": "0x0140",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表回读：表内地址 = ch4..ch0，bit = 该组合是否触发（与 cfg(24) 对应）"
+    ]
+   ],
+   "d": "TriggerPattern_6_W 的真值表回读",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_6_R"
+  },
+  "41": {
+   "a": "0x0144",
+   "b": [
+    [
+     31,
+     0,
+     "32 位真值表回读：表内地址 = ch4..ch0，bit = 该组合是否触发（与 cfg(25) 对应）"
+    ]
+   ],
+   "d": "TriggerPattern_7_W 的真值表回读",
+   "m": "TriggerLogic",
+   "n": "TriggerPattern_7_R"
+  },
+  "42": {
+   "a": "0x0148",
+   "b": [
+    [
+     31,
+     0,
+     "保存的是「上一次写入的值」，可用来确认装载触发是否发生"
+    ]
+   ],
+   "d": "TriggerMatch_W 回读",
+   "m": "TriggerLogic",
+   "n": "TriggerMatch_R"
+  },
+  "43": {
+   "a": "0x014C",
+   "b": [
+    [
+     31,
+     0,
+     "s_PulseDelayWord 的低 32 位"
+    ]
+   ],
+   "d": "PulseDelay0_W 回读",
+   "m": "TriggerLogic",
+   "n": "PulseDelay0_R"
+  },
+  "44": {
+   "a": "0x0150",
+   "b": [
+    [
+     31,
+     0,
+     "s_PulseDelayWord 的高 32 位"
+    ]
+   ],
+   "d": "PulseDelay1_W 回读",
+   "m": "TriggerLogic",
+   "n": "PulseDelay1_R"
+  },
+  "45": {
+   "a": "0x0154",
+   "b": [
+    [
+     31,
+     0,
+     "s_PulseWidthWord 的低 32 位"
+    ]
+   ],
+   "d": "PulseStretch0_W 回读",
+   "m": "TriggerLogic",
+   "n": "PulseStretch0_R"
+  },
+  "46": {
+   "a": "0x0158",
+   "b": [
+    [
+     31,
+     0,
+     "s_PulseWidthWord 的高 32 位"
+    ]
+   ],
+   "d": "PulseStretch1_W 回读",
+   "m": "TriggerLogic",
+   "n": "PulseStretch1_R"
+  },
+  "47": {
+   "a": "0x015C",
+   "b": [
+    [
+     31,
+     4,
+     "恒 0。正常读回应为 0xF 或 0x7；若 bit0/1 为 0 说明 PLL 未锁，此时任何触发行为都不可信"
+    ],
+    [
+     3,
+     3,
+     "wr_locked_sync2：白兔 62.5 MHz 锁定（晶振域两级同步后）"
+    ],
+    [
+     2,
+     2,
+     "clk_sel：实际生效的时钟源（与 WR 锁定相与后），0 = 板载晶振，1 = 白兔 WR"
+    ],
+    [
+     1,
+     1,
+     "locked_pll0：PLL0 锁定（40 MHz 晶振域）"
+    ],
+    [
+     0,
+     0,
+     "locked_pll：联合锁定（PLL1 + MMCM2）"
+    ]
+   ],
+   "d": "时钟与锁定状态（判断时钟链是否健康的关键寄存器）",
+   "m": "Logic_clock",
+   "n": "LogicClocksCSR"
+  },
+  "48": {
+   "a": "0x0160",
+   "b": [
+    [
+     31,
+     8,
+     "恒 0"
+    ],
+    [
+     7,
+     0,
+     "bit i = 第 i 路 HDMI 的 BUSY 方向使能（bit0 = HDMI1 … bit7 = HDMI8）"
+    ]
+   ],
+   "d": "cfg(32) 回读：8 路 HDMI 的 BUSY 方向使能",
+   "m": "HDMI使能",
+   "n": "HDMI_BusyEnR"
+  },
+  "49": {
+   "a": "0x0164",
+   "b": [
+    [
+     31,
+     8,
+     "恒 0"
+    ],
+    [
+     7,
+     0,
+     "bit i = 第 i 路 HDMI 的 CONT 方向使能（bit0 = HDMI1 … bit7 = HDMI8）"
+    ]
+   ],
+   "d": "cfg(33) 回读：8 路 HDMI 的 CONT 方向使能（CONT 引脚承载 shutter 输出）",
+   "m": "HDMI使能",
+   "n": "HDMI_ContEnR"
+  },
+  "5": {
+   "a": "0x00B4",
+   "b": [
+    [
+     31,
+     2,
+     "sts(5)~sts(11) 都是整字回显（fw_sts_regs(n) <= fw_cfg_regs(n)），写入的高位也会原样读回，不限于标注的位数"
+    ],
+    [
+     1,
+     1,
+     "enable_internal_cycle"
+    ],
+    [
+     0,
+     0,
+     "enable_sequence"
+    ]
+   ],
+   "d": "ControlW 回读",
+   "m": "Shutter",
+   "n": "ControlR"
+  },
+  "50": {
+   "a": "0x0168",
+   "b": [
+    [
+     31,
+     8,
+     "恒 0"
+    ],
+    [
+     7,
+     0,
+     "bit i = 第 i 路 HDMI 的 TRIG 方向使能（bit0 = HDMI1 … bit7 = HDMI8）"
+    ]
+   ],
+   "d": "cfg(34) 回读：8 路 HDMI 的 TRIG 方向使能",
+   "m": "HDMI使能",
+   "n": "HDMI_TrigEnR"
+  },
+  "51": {
+   "a": "0x016C",
+   "b": [
+    [
+     31,
+     8,
+     "恒 0"
+    ],
+    [
+     7,
+     0,
+     "bit i = 第 i 路 HDMI 的 SPARE 方向使能（bit0 = HDMI1 … bit7 = HDMI8）"
+    ]
+   ],
+   "d": "cfg(35) 回读：8 路 HDMI 的 SPARE 方向使能（SPARE 引脚承载 T0 或触发号）",
+   "m": "HDMI使能",
+   "n": "HDMI_SpareEnR"
+  },
+  "52": {
+   "a": "0x0170",
+   "b": [
+    [
+     31,
+     8,
+     "恒 0"
+    ],
+    [
+     7,
+     0,
+     "bit i = 第 i 路 HDMI 的 CLK 方向使能（bit0 = HDMI1 … bit7 = HDMI8）"
+    ]
+   ],
+   "d": "cfg(36) 回读：8 路 HDMI 的 CLK 方向使能",
+   "m": "HDMI使能",
+   "n": "HDMI_ClkEnR"
+  },
+  "53": {
+   "a": "0x0174",
+   "b": [
+    [
+     31,
+     0,
+     "内部为 40 位，本寄存器只给出低 32 位；事件记录 w0[47:26] 只携带低 22 位（mod 2²² ≈ 48.5 天回绕）"
+    ]
+   ],
+   "d": "绝对时间（TAI）秒数",
+   "m": "时钟同步",
+   "n": "WrSecR"
+  },
+  "54": {
+   "a": "0x0178",
+   "b": [
+    [
+     31,
+     31,
+     "恒 0"
+    ],
+    [
+     30,
+     30,
+     "local_time_base：1 = 本地时基（非 UTC）。晶振时钟、或白兔失锁超过约 1.125 s 时为 1；此时秒数从复位/回卷起算，不能当 UTC 用，事件记录的状态字 bit4 也同步为 1"
+    ],
+    [
+     29,
+     29,
+     "pps_lost：PPS 丢失"
+    ],
+    [
+     28,
+     28,
+     "aligned：PPS 已对齐"
+    ],
+    [
+     27,
+     27,
+     "wr_locked：白兔锁定"
+    ],
+    [
+     26,
+     26,
+     "time_valid：时间有效"
+    ],
+    [
+     25,
+     0,
+     "亚秒（40 MHz tick，0 ~ 39 999 999）"
+    ]
+   ],
+   "d": "亚秒值与时间同步状态位",
+   "m": "时钟同步",
+   "n": "WrTimeStatR"
+  },
+  "55": {
+   "a": "0x017C",
+   "b": [
+    [
+     31,
+     0,
+     "WR 时基下为实测值，期望正好 40 000 000（40 MHz × 1 s），偏离即表示 62.5 MHz 参考频率有偏差，可用于测频差；本地时基下锁存固定值 40 000 000（c_LOCAL_PERIOD），不是实测，不能用来看频差"
+    ]
+   ],
+   "d": "最近两次 PPS 之间的 40 MHz tick 数",
+   "m": "时钟同步",
+   "n": "PpsIntervalR"
+  },
+  "56": {
+   "a": "0x0180",
+   "b": [
+    [
+     31,
+     0,
+     "≥ 3 表示时间已对齐稳定。切出 WR 模式（clk_sel = 0）时清零"
+    ]
+   ],
+   "d": "连续成功锚定 PPS 的次数",
+   "m": "时钟同步",
+   "n": "AlignedPpsCountR"
+  },
+  "57": {
+   "a": "0x0184",
+   "b": [
+    [
+     31,
+     0,
+     "源码中从未被驱动（t_fw_sts_regs 只写到 sts(56)），仿真读到 'U'、综合后一般落 0。软件不应依赖其读回值"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "58": {
+   "a": "0x0188",
+   "b": [
+    [
+     31,
+     0,
+     "源码中从未被驱动（t_fw_sts_regs 只写到 sts(56)），仿真读到 'U'、综合后一般落 0。软件不应依赖其读回值"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "59": {
+   "a": "0x018C",
+   "b": [
+    [
+     31,
+     0,
+     "源码中从未被驱动（t_fw_sts_regs 只写到 sts(56)），仿真读到 'U'、综合后一般落 0。软件不应依赖其读回值"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "6": {
+   "a": "0x00B8",
+   "b": [
+    [
+     31,
+     3,
+     "整字回显 cfg(6)"
+    ],
+    [
+     2,
+     0,
+     "当前选中的 Emin 源通道号（0~7）"
+    ]
+   ],
+   "d": "ShutterSelectW 回读",
+   "m": "Shutter",
+   "n": "ShutterSelectR"
+  },
+  "60": {
+   "a": "0x0190",
+   "b": [
+    [
+     31,
+     0,
+     "源码中从未被驱动（t_fw_sts_regs 只写到 sts(56)），仿真读到 'U'、综合后一般落 0。软件不应依赖其读回值"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "61": {
+   "a": "0x0194",
+   "b": [
+    [
+     31,
+     0,
+     "源码中从未被驱动（t_fw_sts_regs 只写到 sts(56)），仿真读到 'U'、综合后一般落 0。软件不应依赖其读回值"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "62": {
+   "a": "0x0198",
+   "b": [
+    [
+     31,
+     0,
+     "源码中从未被驱动（t_fw_sts_regs 只写到 sts(56)），仿真读到 'U'、综合后一般落 0。软件不应依赖其读回值"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "63": {
+   "a": "0x019C",
+   "b": [
+    [
+     31,
+     0,
+     "源码中从未被驱动（t_fw_sts_regs 只写到 sts(56)），仿真读到 'U'、综合后一般落 0。软件不应依赖其读回值"
+    ]
+   ],
+   "d": "保留未用",
+   "m": "保留",
+   "n": "(reserved)"
+  },
+  "7": {
+   "a": "0x00BC",
+   "b": [
+    [
+     31,
+     0,
+     "内部循环周期长度（40 MHz tick 数）"
+    ]
+   ],
+   "d": "InternalShutterPeriodW 回读",
+   "m": "Shutter",
+   "n": "InternalShutterPeriodR"
+  },
+  "8": {
+   "a": "0x00C0",
+   "b": [
+    [
+     31,
+     0,
+     "T1 阈值（选通脉冲数）"
+    ]
+   ],
+   "d": "ShutterOnTimeW 回读",
+   "m": "Shutter",
+   "n": "ShutterOnTimeR"
+  },
+  "9": {
+   "a": "0x00C4",
+   "b": [
+    [
+     31,
+     0,
+     "T2 阈值（选通脉冲数）"
+    ]
+   ],
+   "d": "ShutterVetoOffTimeW 回读",
+   "m": "Shutter",
+   "n": "ShutterVetoOffTimeR"
+  }
+ },
+ "sts_names": {
+  "0": "DUTMasterR",
+  "1": "IgnoreDUTBusyR",
+  "10": "ShutterOffTimeR",
+  "11": "RunActiveR",
+  "12": "EventFifoDataR",
+  "13": "EventFifoFillLevelR",
+  "14": "EventFifoCSRR",
+  "15": "EventFifoFillLevelFlagsR",
+  "16": "Enable_Record_DataR",
+  "17": "CurrentTimestampLR",
+  "18": "CurrentTimestampHR",
+  "19": "SerdesRstR",
+  "2": "IgnoreShutterVetoR",
+  "20": "ThrCount0R",
+  "21": "ThrCount1R",
+  "22": "ThrCount2R",
+  "23": "ThrCount3R",
+  "24": "ThrCount4R",
+  "25": "ThrCount5R",
+  "26": "ThrCount6R",
+  "27": "ThrCount7R",
+  "28": "PostVetoTriggersR",
+  "29": "PreVetoTriggersR",
+  "3": "DUTInterfaceModeR",
+  "30": "InternalTriggerIntervalR",
+  "31": "TriggerVetoR",
+  "32": "ExternalTriggerVetoR",
+  "33": "AuxTriggerCountR",
+  "34": "TriggerPattern_0_R",
+  "35": "TriggerPattern_1_R",
+  "36": "TriggerPattern_2_R",
+  "37": "TriggerPattern_3_R",
+  "38": "TriggerPattern_4_R",
+  "39": "TriggerPattern_5_R",
+  "4": "DUTInterfaceModeModifierR",
+  "40": "TriggerPattern_6_R",
+  "41": "TriggerPattern_7_R",
+  "42": "TriggerMatch_R",
+  "43": "PulseDelay0_R",
+  "44": "PulseDelay1_R",
+  "45": "PulseStretch0_R",
+  "46": "PulseStretch1_R",
+  "47": "LogicClocksCSR",
+  "48": "HDMI_BusyEnR",
+  "49": "HDMI_ContEnR",
+  "5": "ControlR",
+  "50": "HDMI_TrigEnR",
+  "51": "HDMI_SpareEnR",
+  "52": "HDMI_ClkEnR",
+  "53": "WrSecR",
+  "54": "WrTimeStatR",
+  "55": "PpsIntervalR",
+  "56": "AlignedPpsCountR",
+  "57": "(reserved)",
+  "58": "(reserved)",
+  "59": "(reserved)",
+  "6": "ShutterSelectR",
+  "60": "(reserved)",
+  "61": "(reserved)",
+  "62": "(reserved)",
+  "63": "(reserved)",
+  "7": "InternalShutterPeriodR",
+  "8": "ShutterOnTimeR",
+  "9": "ShutterVetoOffTimeR"
+ },
+ "wr_blocks": [
+  {
+   "base": 2148016128,
+   "count": 20,
+   "key": "diag",
+   "name": "WRPC 诊断"
+  },
+  {
+   "base": 2148007936,
+   "count": 20,
+   "key": "minic",
+   "name": "Mini-NIC"
+  },
+  {
+   "base": 2148008960,
+   "count": 18,
+   "key": "ep",
+   "name": "Endpoint"
+  },
+  {
+   "base": 2148009984,
+   "count": 64,
+   "key": "spll",
+   "name": "SoftPLL"
+  },
+  {
+   "base": 2148011008,
+   "count": 8,
+   "key": "ppsg",
+   "name": "PPS 发生器"
+  },
+  {
+   "base": 2148012032,
+   "count": 31,
+   "key": "syscon",
+   "name": "Syscon"
+  },
+  {
+   "base": 2148013056,
+   "count": 8,
+   "key": "uart",
+   "name": "WR 物理 UART"
+  },
+  {
+   "base": 2148014080,
+   "count": 4,
+   "key": "ow",
+   "name": "1-Wire"
+  }
+ ],
+ "wr_names": {
+  "diag": [
+   "VER",
+   "CTRL",
+   "WDIAG_SSTAT",
+   "WDIAG_PSTAT",
+   "WDIAG_PTPSTAT",
+   "WDIAG_ASTAT",
+   "TXFCNT",
+   "RXFCNT",
+   "SEC_MSB",
+   "SEC_LSB",
+   "NS",
+   "MU_MSB",
+   "MU_LSB",
+   "DMS_MSB",
+   "DMS_LSB",
+   "ASYM",
+   "CKO",
+   "SETP",
+   "UCNT",
+   "TEMP"
+  ],
+  "ep": [
+   "ECR",
+   "TSCR",
+   "RFCR",
+   "VCR0",
+   "VCR1",
+   "PFCR0",
+   "PFCR1",
+   "TCAR",
+   "FCR",
+   "MACH",
+   "MACL",
+   "MDIO_CR",
+   "MDIO_ASR",
+   "-",
+   "DSR",
+   "DMCR",
+   "DMSR",
+   "INJ_CTRL"
+  ],
+  "minic": [
+   "MCR",
+   "TDR",
+   "RDR",
+   "-",
+   "-",
+   "TSR0",
+   "TSR1",
+   "DBGR",
+   "MPROT",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "EIC_IDR",
+   "EIC_IER",
+   "EIC_ISR",
+   "EIC_IMR"
+  ],
+  "ow": [
+   "CMD/DATA",
+   "CMD/DATA",
+   "镜像",
+   "镜像"
+  ],
+  "ppsg": [
+   "CR",
+   "CNTR_NSEC",
+   "CNTR_UTCLO",
+   "CNTR_UTCHI",
+   "ADJ_NSEC",
+   "ADJ_UTCLO",
+   "ADJ_UTCHI",
+   "ESCR"
+  ],
+  "spll": [
+   "CSR",
+   "ECCR",
+   "AL_CR",
+   "AL_CREF",
+   "AL_CIN",
+   "F_DMTD",
+   "F_REF",
+   "F_EXT",
+   "OCCR",
+   "RCER",
+   "OCER",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "DAC_HPLP",
+   "DAC_MAIN",
+   "DAC_SEL",
+   "DEGLITCH_THR",
+   "DFR_SPLL_VALUE",
+   "DFR_SPLL_EOS",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "-",
+   "TRR_0",
+   "TRR_1",
+   "TRR_2",
+   "TRR_3",
+   "TRR_4",
+   "TRR_5",
+   "TRR_6",
+   "TRR_7",
+   "TRR_8",
+   "TRR_9",
+   "TRR_10",
+   "TRR_11",
+   "TRR_12",
+   "TRR_13",
+   "TRR_14",
+   "TRR_15",
+   "TRR_16",
+   "TRR_17",
+   "TRR_18",
+   "TRR_19",
+   "TRR_20",
+   "TRR_21",
+   "TRR_22",
+   "TRR_23",
+   "TRR_24",
+   "TRR_25",
+   "TRR_26",
+   "TRR_27",
+   "TRR_28",
+   "TRR_29",
+   "TRR_30",
+   "TRR_31"
+  ],
+  "syscon": [
+   "RSTR",
+   "GPSR",
+   "GPCR",
+   "HWFR",
+   "HWIFR",
+   "SDBFS_BADDR",
+   "TCR",
+   "TVR",
+   "DIAG_INFO",
+   "DIAG_NW",
+   "DIAG_CR",
+   "DIAG_DAT",
+   "WDIAG_CTRL",
+   "WDIAG_SSTAT",
+   "WDIAG_PSTAT",
+   "WDIAG_PTPSTAT",
+   "WDIAG_ASTAT",
+   "TXFCNT",
+   "RXFCNT",
+   "SEC_MSB",
+   "SEC_LSB",
+   "NS",
+   "MU_MSB",
+   "MU_LSB",
+   "DMS_MSB",
+   "DMS_LSB",
+   "ASYM",
+   "CKO",
+   "SETP",
+   "UCNT",
+   "TEMP"
+  ],
+  "uart": [
+   "SR",
+   "BCR",
+   "TDR",
+   "RDR",
+   "HOST_TDR",
+   "HOST_RDR",
+   "-",
+   "-"
+  ]
+ },
+ "wr_notes": {
+  "diag|0": "诊断寄存器版本，复位值 1",
+  "diag|1": "bit0 DATA_VALID（0=有效）；bit8 DATA_SNAPSHOT 写 1 冻结快照",
+  "diag|10": "纳秒 0..999999999",
+  "diag|11": "master→slave 延迟高字",
+  "diag|12": "master→slave 延迟低字（皮秒）",
+  "diag|13": "链路总延迟高字",
+  "diag|14": "链路总延迟低字（皮秒）",
+  "diag|15": "链路不对称补偿（皮秒，有符号）",
+  "diag|16": "时钟偏移（皮秒，有符号），越接近 0 越好",
+  "diag|17": "从时钟相位偏差 setp（皮秒，有符号）",
+  "diag|18": "上调计数器，锁定后缓慢增长",
+  "diag|19": "板温 Q16.16；0x80000000=传感器未贴（正常）",
+  "diag|2": "bit0 WR_MODE；[11:8] SERVOSTATE（4=TRACK_PHASE）",
+  "diag|3": "bit0 LINK；bit1 LOCKED（PLL 已锁）",
+  "diag|4": "[7:0] PTPSTATE（9=PPS_SLAVE）",
+  "diag|5": "[7:0] AUX 状态，每通道 1 位",
+  "diag|6": "发送帧计数，应持续增长",
+  "diag|7": "接收帧计数，应持续增长",
+  "diag|8": "TAI 秒高字（本工程恒 0）",
+  "diag|9": "TAI 秒低字",
+  "ep|0": "写 [4:0] PORTID bit5 RST_CNT bit6 TX_EN bit7 RX_EN；读 bit24-27 FEAT_VLAN/DMTD/PTP/DPI",
+  "ep|1": "写 bit0 EN_TXTS bit1 EN_RXTS bit2 CS_START bit4 RX_CAL_START；读 bit5 RX_CAL_RESULT",
+  "ep|10": "[31:0] MAC 地址低 32 位",
+  "ep|11": "MDIO_CR 写 [23:16] ADDR、bit31 RW、[15:0] DATA",
+  "ep|12": "MDIO_ASR 写 [23:16] PHYAD；读 [15:0] RDATA、bit31 READY",
+  "ep|13": "保留，读回不确定",
+  "ep|14": "bit0 LSTATUS 链路 up、bit1 LACT 活动（写可强制）",
+  "ep|15": "DMCR bit0 EN 延迟测量使能、[27:16] N_AVG 平均次数",
+  "ep|16": "DMSR 读 [23:0] PS_VAL、bit24 PS_RDY；写 bit24 清",
+  "ep|17": "INJ_CTRL [15:0] PIC_CONF_IFG [18:16] SEL [19] VALID [22:20] MODE_ID [23] MODE_VALID bit24 ENA",
+  "ep|2": "写 [25:12] MRU（1518）、bit0 A_RUNT bit1 A_GIANT bit2 A_HP bit3 KEEP_CRC",
+  "ep|3": "写 [1:0] QMODE、bit2 FIX_PRIO、[6:4] PRIO_VAL、[27:16] PVID",
+  "ep|4": "写 [9:0] OFFSET、[27:10] DATA（VLAN 表项）",
+  "ep|5": "写 [5:0] MM_ADDR、bit6 MM_WRITE、bit7 ENABLE、[31:8] MM_DATA_MSB",
+  "ep|6": "写 [11:0] MM_DATA_LSB",
+  "ep|7": "[23:0] PCP_MAP 优先级映射表",
+  "ep|8": "写 bit0 RXPAUSE bit1 TXPAUSE bit2-3 *_802_1Q、[15:8] TX_THR、[31:16] TX_QUANTA",
+  "ep|9": "[15:0] MAC 地址高 16 位",
+  "minic|0": "写 bit0 TX_START、bit10 RX_EN、[23:16] RX_CLASS；读 bit1 TX_IDLE、[27:24] VER",
+  "minic|1": "TDR 只写：[15:0] 数据、[17:16] 类型；读回等于 word0（地址 bit3 未解码）",
+  "minic|10": "保留（手册未定义）",
+  "minic|11": "保留（手册未定义）",
+  "minic|12": "保留（手册未定义）",
+  "minic|13": "保留（手册未定义）",
+  "minic|14": "保留（手册未定义）",
+  "minic|15": "保留（手册未定义）",
+  "minic|16": "EIC_IDR 写 1 清中断",
+  "minic|17": "EIC_IER 写 1 使能中断",
+  "minic|18": "EIC_ISR 中断状态",
+  "minic|19": "EIC_IMR 中断掩码",
+  "minic|2": "RDR：[15:0] 数据、[17:16] 类型；bit30 EMPTY、bit31 FULL",
+  "minic|3": "保留，读回等于 word2（地址 bit3 未解码）",
+  "minic|4": "保留，读回等于 word5 高位；写无效",
+  "minic|5": "TSR0：[0] VALID、[5:1] PID、[21:6] FID 最后发送时间戳",
+  "minic|6": "TSR1：[31:0] TSVAL 时间戳值，读同时清 TX_TS_READY",
+  "minic|7": "DBGR：[23:0] IRQ_CNT、[24] WB_IRQ_VAL",
+  "minic|8": "MPROT：[15:0] LO、[31:16] HI（MAC 保护表）",
+  "minic|9": "保留（手册未定义）",
+  "ow|0": "1-Wire 命令字（地址 bit0=0）；总线空闲读 0",
+  "ow|1": "1-Wire 数据字（地址 bit0=1）；未贴传感器时为空闲总线值",
+  "ow|2": "地址 bit0 未解码，读回同 word0",
+  "ow|3": "地址 bit0 未解码，读回同 word1",
+  "ppsg|0": "写 bit0 CNT_RST bit1 CNT_EN bit2 CNT_ADJ bit3 CNT_SET、[31:4] PWIDTH 脉宽",
+  "ppsg|1": "CNTR_NSEC [27:0] 当前纳秒；读触发锁存",
+  "ppsg|2": "CNTR_UTCLO [31:0] UTC 秒低；读触发锁存",
+  "ppsg|3": "CNTR_UTCHI [7:0] UTC 秒高；读触发锁存",
+  "ppsg|4": "ADJ_NSEC 写 [27:0] 预置纳秒，写即生效",
+  "ppsg|5": "ADJ_UTCLO 写 [31:0] 预置 UTC 低字",
+  "ppsg|6": "ADJ_UTCHI 写 [7:0] 预置 UTC 高字",
+  "ppsg|7": "ESCR 写 bit0 SYNC bit1 PPS_UNMASK bit2 PPS_VALID bit3 TM_VALID bit4 SEC_SET bit5 NSEC_SET",
+  "spll|0": "[21:16] N_REF 参考分频、[26:24] N_OUT、[27] DBG_SUPPORTED",
+  "spll|1": "ECCR 写 bit0 EXT_EN bit1 EXT_REF_PLLRST；读 bit1 SUPPORTED bit2 LOCKED",
+  "spll|10": "OCER [7:0] 输出时钟使能",
+  "spll|11": "保留（手册未定义）",
+  "spll|12": "保留（手册未定义）",
+  "spll|13": "保留（手册未定义）",
+  "spll|14": "保留（手册未定义）",
+  "spll|15": "保留（手册未定义）",
+  "spll|16": "DAC_HPLP [15:0] 高低通滤波系数",
+  "spll|17": "DAC_MAIN_VALUE [15:0] 主 DAC 值",
+  "spll|18": "DAC_MAIN_DAC_SEL [3:0] 选择哪个 DAC",
+  "spll|19": "DEGLITCH_THR [15:0] 去毛刺阈值",
+  "spll|2": "AL_CR [8:0] VALID 已对齐模式、[17:9] REQUIRED 需要的模式",
+  "spll|20": "DFR_SPLL_VALUE [30:0] 频率测量值",
+  "spll|21": "DFR_SPLL_EOS 测量结束标志",
+  "spll|22": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|23": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|24": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|25": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|26": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|27": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|28": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|29": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|3": "AL_CREF 参考通道计数",
+  "spll|30": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|31": "DFR_HOST_* 主机侧频率读 FIFO / 状态",
+  "spll|32": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|33": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|34": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|35": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|36": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|37": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|38": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|39": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|4": "AL_CIN 输入通道计数",
+  "spll|40": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|41": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|42": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|43": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|44": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|45": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|46": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|47": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|48": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|49": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|5": "F_DMTD [27:0] DMTD 频率、[28] VALID",
+  "spll|50": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|51": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|52": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|53": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|54": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|55": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|56": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|57": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|58": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|59": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|6": "F_REF [27:0] 参考时钟频率、[28] VALID",
+  "spll|60": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|61": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|62": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|63": "TRR_* 时间戳读 FIFO / 状态",
+  "spll|7": "F_EXT [27:0] 外部时钟频率、[28] VALID",
+  "spll|8": "OCCR 读 [15:8] OUT_EN 输出使能；写 [7:0] OUT_LOCK",
+  "spll|9": "RCER [31:0] 参考通道使能",
+  "syscon|0": "RSTR bit28 写 1 软复位 LM32（约 10 s 才回 TRACK_PHASE）",
+  "syscon|1": "GPSR 写 bit0 LED_STAT bit1 LED_LINK bit4 NET_RST；读 bit2-3 FMC、bit5-6 BTN、bit7 SFP_DET",
+  "syscon|10": "DIAG_CR [15:0] ADR、bit31 RW",
+  "syscon|11": "DIAG_DAT [31:0] 诊断数据口",
+  "syscon|12": "WDIAG_CTRL（LM32 写镜像）bit0 DATA_VALID bit8 DATA_SNAPSHOT",
+  "syscon|13": "WDIAG_SSTAT（LM32 写镜像）bit0 WR_MODE [11:8] SERVOSTATE",
+  "syscon|14": "WDIAG_PSTAT（LM32 写镜像）bit0 LINK bit1 LOCKED",
+  "syscon|15": "WDIAG_PTPSTAT（LM32 写镜像）[7:0] PTPSTATE",
+  "syscon|16": "WDIAG_ASTAT（LM32 写镜像）[7:0] AUX",
+  "syscon|17": "TXFCNT（LM32 写镜像；读 diag 0x18 更可靠）",
+  "syscon|18": "RXFCNT（LM32 写镜像；读 diag 0x1C 更可靠）",
+  "syscon|19": "SEC_MSB（LM32 写镜像）",
+  "syscon|2": "GPCR 只写：bit0-1 LED、bit2-3 FMC、bit8-9 SFP、bit10-12 SPI",
+  "syscon|20": "SEC_LSB（LM32 写镜像）",
+  "syscon|21": "NS（LM32 写镜像）",
+  "syscon|22": "MU_MSB（LM32 写镜像）",
+  "syscon|23": "MU_LSB（LM32 写镜像）",
+  "syscon|24": "DMS_MSB（LM32 写镜像）",
+  "syscon|25": "DMS_LSB（LM32 写镜像）",
+  "syscon|26": "ASYM（LM32 写镜像）",
+  "syscon|27": "CKO（LM32 写镜像）",
+  "syscon|28": "SETP（LM32 写镜像）",
+  "syscon|29": "UCNT（LM32 写镜像）",
+  "syscon|3": "HWFR [3:0] MEMSIZE KB、[9:8] STORAGE_TYPE、[31:16] STORAGE_SEC 扇区",
+  "syscon|30": "TEMP Q16.16（LM32 写镜像；读 diag 0x4C）",
+  "syscon|4": "HWIFR 板卡名 ASCII（实测 CESF）",
+  "syscon|5": "SDBFS_BADDR SDB 文件系统基址（0x00600000）",
+  "syscon|6": "TCR [11:0] TDIV、bit31 ENABLE（0x80000000 = PPS 使能）",
+  "syscon|7": "TVR [31:0] 定时器当前计数值（每次读都在变）",
+  "syscon|8": "DIAG_INFO [15:0] VER、[31:16] ID",
+  "syscon|9": "DIAG_NW [15:0] NW_RW、[31:16] NW_RO",
+  "uart|0": "SR 读 bit0 TX_BUSY、bit1 RX_RDY（读 RDR 清 RX_RDY）",
+  "uart|1": "BCR 只写波特率分频：9600→80；读回恒 0",
+  "uart|2": "TDR 写 1 字节到 WR UART TXD 引脚",
+  "uart|3": "RDR 读 1 字节；读动作清 RX_RDY",
+  "uart|4": "HOST_TDR 虚拟串口发送：bit0-7 数据、bit8 HOST_TDR_RDY",
+  "uart|5": "HOST_RDR 虚拟串口接收：bit0-7 数据、bit8 RDY、[24:9] COUNT",
+  "uart|6": "保留，常读 1",
+  "uart|7": "保留，常读 1"
+ }
+}

@@ -1,0 +1,27 @@
+# 采集数据（体积大，不进仓库）
+captures/*
+!captures/.gitkeep
+*.bin
+*.csv
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 部署/编辑备份
+*.bak
+*.bak-*
+*.orig
+
+# 本机临时文件
+.tmp/
+.screenshots/
+_*.txt
+*_app.js
+*.log
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
