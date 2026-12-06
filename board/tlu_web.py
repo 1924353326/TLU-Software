@@ -43,6 +43,7 @@ except ImportError:                                       # Python 3.5 (PetaLinu
     class ThreadingHTTPServer(socketserver.ThreadingMixIn, HTTPServer):
         daemon_threads = True
         allow_reuse_address = True
+from typing import Any
 from urllib.parse import urlparse, parse_qs
 
 TLU_BASE = 0x40000000

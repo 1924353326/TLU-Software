@@ -26,7 +26,8 @@ param(
     [switch]$CheckOnly,
     [string]$Bind = '127.0.0.1',
     [int]$WebPort = 0,
-    [string]$ComPort = ''
+    [string]$ComPort = '',
+    [string]$BoardIp = ''
 )
 
 . (Join-Path $PSScriptRoot '_tlu-common.ps1')
@@ -34,7 +35,7 @@ param(
 $root = Get-TluRoot
 $cfg = Get-TluConfig
 
-$boardIp    = $cfg.board.ip
+$boardIp    = if ($BoardIp) { $BoardIp } else { $cfg.board.ip }
 $boardPort  = [int]$cfg.board.webPort
 $serialPort = if ($ComPort) { $ComPort } else { $cfg.board.serialPort }
 $serialBaud = [int]$cfg.board.serialBaud

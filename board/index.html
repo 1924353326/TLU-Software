@@ -288,6 +288,12 @@ footer .sp{flex:1}
 .binkind{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
 .binkind.err{background:var(--err-soft);color:var(--err)}
 .binkind.info{background:var(--info-soft);color:var(--info)}
+.edgegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:2px}
+.edgegrid .erow{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub)}
+.edgegrid .erow .eid{width:28px;flex:none;font-family:var(--mono);color:var(--dim)}
+.edgegrid .erow .seg{flex:1;display:flex}
+.edgegrid .erow .seg button{flex:1;padding:2px 4px;font-size:11px}
+@media (max-width:1200px){.edgegrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -611,8 +617,14 @@ footer .sp{flex:1}
             <div class="hint">ns，6.25 步进，0 = 最窄，最大 200 ns</div></div>
           <div class="field"><label>脉冲延迟</label><input class="num" id="pDly" value="0">
             <div class="hint">ns，6.25 步进</div></div>
-          <div style="font-size:12px;color:var(--sub);margin:4px 0 6px">边沿选择（点亮 = 下降沿）</div>
-          <div class="pills" id="edgeBox"></div>
+          <div style="font-size:12px;color:var(--sub);margin:4px 0 6px">触发沿（cfg(15) InvertEdgeW · 改动立即生效）</div>
+          <div class="edgegrid" id="edgeBox"></div>
+          <div class="acts" style="margin-top:6px">
+            <button class="sm" id="bEdgeRiseAll">全部上升沿</button>
+            <button class="sm" id="bEdgeFallAll">全部下降沿</button>
+          </div>
+          <div class="hint" style="margin-top:6px">负脉冲（平时为高、脉冲期间为低）的<b>脉冲起始是下降沿</b>；
+            选「下降沿」，事件时间戳才落在脉冲前沿。注意 sts(20~27) 的 8 路计数恒为<b>上升沿</b>，不受这里影响。</div>
           <div class="acts"><button class="pri" id="bParam">应用参数</button></div>
         </div></div>
 
@@ -769,7 +781,7 @@ footer .sp{flex:1}
         <span class="pill" data-c="mode slave">mode slave</span>
       </div>
       <div class="acts">
-        <input class="txt" id="wCmdIn" placeholder="输入壳命令，如 stat on / gui / ver（↑↓ 翻历史）" style="max-width:380px">
+        <input class="txt" id="wCmdIn" placeholder="输入壳命令，如 stat on / gui / ver（↑↓ 翻历史）" style="max-width:380px" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
         <button class="pri" id="bWrCmd">发送</button>
         <button class="sm" id="bWrEsc" title="退出 gui 全屏监视并停止 stat on 每秒打印">Esc / 停流</button>
         <button class="sm" id="bWrCfg">刷新配置</button>
@@ -1030,6 +1042,7 @@ function applyStatus(s) {
   S.prevThr = s.thr.slice();
 
   renderVeto(s);
+  renderTrigReg(s);            // 触发沿回显：任何视图都要跟状态刷新
   if ($('#v-dash').classList.contains('on')) {
     drawChart($('#c-fifo'), [{ vals: H.fifo, color: css('--acc'), fill: 'rgba(76,141,255,.12)' }],
       { mark: 8191 * 0.8, yMax: 8191 });
@@ -1129,7 +1142,19 @@ function renderC8(s, rates, inrate) {
   }
 }
 
+function renderTrigReg(s) {
+  const el = $('#trig-reg'); if (!el) return;
+  const cfg = (s && s.cfg) || [];
+  const v15 = cfg[15] | 0, fall = [];
+  for (let i = 0; i < 8; i++) if ((v15 >> i) & 1) fall.push('ch' + i);
+  el.textContent = 'cfg15 ' + H4(v15) + (fall.length ? '（下降沿：' + fall.join(' ') + '）' : '（全部上升沿）') +
+    ' · cfg16 ' + H4(cfg[16] | 0) + ' · cfg17 ' + H4(cfg[17] | 0);
+  const bits = [];
+  for (let i = 0; i < 8; i++) bits.push((v15 >> i) & 1);
+  if (bits.some((b, i) => (S.edge[i] ? 1 : 0) !== b)) { S.edge = bits; if (typeof renderEdge === 'function') renderEdge(); }
+}
 function renderTrig(s, rate) {
+  renderTrigReg(s);
   const box = $('#trigBox');
   if (!box) return;
   const kill = Math.max(0, s.pre - s.post);
@@ -1202,7 +1227,7 @@ function syncForms(s) {
   $('#shT3').value = (s3 / 40).toFixed(1);
   drawShutter();
   renderAoLuts([18,19,20,21,22,23,24,25].map(i => cfg[i] | 0));
-  $('#trig-reg').textContent = 'cfg15 ' + H4(cfg[15]) + ' · cfg16 ' + H4(cfg[16]) + ' · cfg17 ' + H4(cfg[17]);
+  renderTrigReg(s);
 }
 
 function renderVeto(s) {
@@ -1287,12 +1312,29 @@ function applyParam() {
   post([{ i: 16, v: itv }, { i: 15, v: inv >>> 0 }, { i: 27, v: d[0] }, { i: 28, v: d[1] },
         { i: 29, v: w[0] }, { i: 30, v: w[1] }]);
 }
+function edgeBits() {
+  let inv = 0;
+  S.edge.forEach((v, i) => { if (v) inv |= 1 << i; });
+  return inv >>> 0;
+}
+function edgeWrite() {
+  post([{ i: 15, v: edgeBits() }], [], true);   // 只动 cfg(15)，不碰间隔/脉宽
+}
 function renderEdge() {
-  $('#edgeBox').innerHTML = S.edge.map((v, i) =>
-    '<span class="pill' + (v ? ' on' : '') + '" data-i="' + i + '">ch' + i + '</span>').join('');
-  $$('#edgeBox .pill').forEach(p => p.onclick = () => {
-    const i = +p.dataset.i; S.edge[i] = S.edge[i] ? 0 : 1;
-    p.classList.toggle('on', !!S.edge[i]);
+  const box = $('#edgeBox'); if (!box) return;
+  box.innerHTML = S.edge.map((v, i) =>
+    '<div class="erow"><span class="eid">ch' + i + '</span>' +
+    '<div class="seg" data-i="' + i + '">' +
+      '<button data-v="0"' + (v ? '' : ' class="on"') + '>上升沿</button>' +
+      '<button data-v="1"' + (v ? ' class="on"' : '') + '>下降沿</button>' +
+    '</div></div>').join('');
+  $$('#edgeBox .seg button').forEach(b => b.onclick = () => {
+    const i = +b.parentNode.dataset.i, v = +b.dataset.v;
+    if (S.edge[i] === v) return;
+    S.edge[i] = v;
+    renderEdge();
+    edgeWrite();
+    toast('ch' + i + ' → ' + (v ? '下降沿' : '上升沿'));
   });
 }
 
@@ -2440,7 +2482,46 @@ function stream() {
   es.onerror = () => { $('#dot').className = 'dot off'; $('#fConn').textContent = '● 断线重连中'; };
 }
 
+// 关掉浏览器的表单历史/自动填充下拉（Chrome 会在输入框下面弹一个白色建议框）
+function muteAutofill() {
+  $$('input, textarea').forEach(el => {
+    if (!el.getAttribute('autocomplete')) el.setAttribute('autocomplete', 'off');
+    if (el.tagName === 'TEXTAREA' || el.type === 'text' || el.type === 'search') {
+      el.setAttribute('spellcheck', 'false');
+      el.setAttribute('autocorrect', 'off');
+      el.setAttribute('autocapitalize', 'off');
+    }
+  });
+}
+
+// 动态插入的输入框（阈值网格、事件表单等）也要补上：监听 DOM 新增节点
+function muteAutofillTree(root) {
+  if (!root || root.nodeType !== 1) return;
+  const list = root.matches && root.matches('input, textarea')
+    ? [root]
+    : Array.from(root.querySelectorAll ? root.querySelectorAll('input, textarea') : []);
+  list.forEach(el => {
+    if (!el.getAttribute('autocomplete')) el.setAttribute('autocomplete', 'off');
+    if (el.tagName === 'TEXTAREA' || el.type === 'text' || el.type === 'search') {
+      el.setAttribute('spellcheck', 'false');
+      el.setAttribute('autocorrect', 'off');
+      el.setAttribute('autocapitalize', 'off');
+    }
+  });
+}
+
+function watchAutofill() {
+  const obs = new MutationObserver(muts => {
+    for (const m of muts) {
+      for (const n of m.addedNodes) muteAutofillTree(n);
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+}
+
 async function boot() {
+  muteAutofill();
+  watchAutofill();
   buildDut(); renderEdge();
   buildThr(); buildAo();
   buildDir();
@@ -2484,6 +2565,8 @@ $('#bShutVeto').onclick = () => post([{ i: 2, v: 1 }]);
 $('#bShutVetoOff').onclick = () => post([{ i: 2, v: 0 }]);
 $('#bShutVeto2').onclick = () => post([{ i: 2, v: 1 }]);
 $('#bParam').onclick = applyParam;
+$('#bEdgeRiseAll').onclick = () => { S.edge = [0,0,0,0,0,0,0,0]; renderEdge(); edgeWrite(); toast('8 路全部 → 上升沿'); };
+$('#bEdgeFallAll').onclick = () => { S.edge = [1,1,1,1,1,1,1,1]; renderEdge(); edgeWrite(); toast('8 路全部 → 下降沿'); };
 $('#pItvR').oninput = () => { $('#pItv').value = $('#pItvR').value; };
 $('#pItv').onchange = () => { $('#pItvR').value = Math.min(200, parseFloat($('#pItv').value) || 0); };
 $('#bVetoOn').onclick = () => setVetoBit(0, true);

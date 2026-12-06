@@ -15,7 +15,8 @@ cd E:\TLU-Console\pc
 
 .\tlu.ps1 doctor          # 检查：配置文件、python、板子连通性、ssh
 .\tlu.ps1 serve           # 没有板子也能看界面（--sim 假数据）→ http://127.0.0.1:8080/
-.\tlu.ps1 deploy          # 把 board\ 的 5 个文件推到板子并重启服务
+.\tlu.ps1 deploy          # 把 board\ 的 7 个文件推到板子并重启服务（默认 config.json 里的 192.168.1.50）
+.\tlu.ps1 deploy -BoardIp 192.168.1.51   # 第二块板（串口兜底时配 -ComPort COM9）
 .\tlu.ps1 capture -Seconds 30 -Decode   # 采集 30 秒并存 CSV
 ```
 
@@ -170,8 +171,8 @@ git push -u origin main
 
 | 文件 | md5 |
 |---|---|
-| `index.html` | `c0234fba20c999cfc71fcdd6b03de849` |
-| `tlu_web.py` | `37fca2b36632d0898ddd18ea250cb3e5` |
+| `index.html` | `d0b9a0d93187692106f2e6527de47e01` |
+| `tlu_web.py` | `837d11635ca0e9e5bfa33b020ea41c9f` |
 | `tlu_hw.py` | `3795ae8b28961602f9bd327bf4c9e552` |
 | `tlu_regmap.py` | `083ae2ce687c1df43d4b5f963b763cd6` |
 | `tlu_wr.py` | `d2ef540384e749dfc6ae6ed8bc4c6965` |
